@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+</head>
+<body>
+<aside th:fragment="layout-sidebar" th:class="${session.user == null or session.user.authority == 2} ? ${'search'} : ${'admin_menu'}" >
+	<!--/* 検索メニュー(非会員、一般会員用) */-->
+	<div  class="search_area" th:if="${session.user == null or session.user.authority == 2}">
+		<h2 th:class="title" th:text="#{category.select.title}"></h2>
+		<div class="form">
+			<form th:action="@{/client/item/list}" method="get">
+				<div class="search_row genre_search">
+					<label th:text="#{genre.select.label}"></label>
+					<select name="categoryId">
+						<option th:value="#{constants.category.select.none.no}" th:text="#{constants.category.select.none}"></option>
+						<option th:each="category: ${categories}"
+							th:value="${category.id}" th:text="${category.name}"
+							th:selected="${categoryId != null and category.id == categoryId}"></option>
+					</select>
+				</div>
+				<div class="search_row bpm_search">
+					<label th:text="#{data.item.bpm}"></label>
+					<div class="bpm_range">
+						<input type="number" name="bpmMin" th:value="${bpmMin}" min="1" max="999" placeholder="下限" />
+						〜
+						<input type="number" name="bpmMax" th:value="${bpmMax}" min="1" max="999" placeholder="上限" />
+					</div>
+				</div>
+				<div class="search_row key_search">
+					<label th:text="#{key.select.label}"></label>
+					<select name="keySignature">
+						<option value="" th:text="#{constants.key.select.none}"></option>
+						<option th:each="key: ${musicalKeys}"
+							th:value="${key}" th:text="${key}"
+							th:selected="${keySignature != null and key == keySignature}"></option>
+					</select>
+				</div>
+				<input type="hidden" name="sortType" th:value="${sortType} ?: 1" />
+				<input type="submit" th:value="#{select}" />
+			</form>
+		</div>
+	</div>
+
+	<!--/* メニュー(運用管理者、及びシステム管理者用) */-->
+	<div th:if="${session.user != null and session.user.authority != 2}">
+
+		<h2 th:class="title" th:text="#{admin.menu}"></h2>
+		<ul class="menu">
+			<li>
+				<a th:href="@{/admin/user/list}" th:class="display_list" th:text="#{admin.menu.user.list}"></a>
+			</li>
+			<li th:if="${session.user.authority == 0 or session.user.authority == 1}">
+				<a th:href="@{/admin/order/list}" th:class="display_list" th:text="#{admin.menu.order.list}"></a>
+			</li>
+			<li th:if="${session.user.authority == 0 or session.user.authority == 1}">
+				<a th:href="@{/admin/item/list}" th:class="display_list" th:text="#{admin.menu.item.list}"></a>
+			</li>
+			<li th:if="${session.user.authority == 0 or session.user.authority == 1}">
+				<a th:href="@{/admin/category/list}" th:class="display_list" th:text="#{admin.menu.category.list}"></a>
+			</li>
+		</ul>
+	</div>
+</aside>
+</body>
+</html>

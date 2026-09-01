@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_5block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{title.order.input}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="user order_input">
+	<h2 th:class="title" th:text="#{title.order.input}"></h2>
+	<p th:class="input_message" th:text="#{msg.order.input}"></p>
+
+	<div class="user_info_form_area">
+
+		<form th:action="@{/client/order/confirm}" method="post" class="user_info_form" th:object="${orderInputForm}">
+
+			<th:block th:if="${#fields.hasErrors()}">
+				<ul class="error_list">
+					<li th:each="err:${#fields.detailedErrors()}" th:text="${err.message}"></li>
+				</ul>
+				<br />
+			</th:block>
+
+			<ul class="input_list">
+				<li>
+					<label><span class="input_title">[[#{orderInputForm.name}]]</span></label>
+					<input type="text" th:field="*{name}" />
+				</li>
+				<li>
+					<label><span class="input_title">[[#{orderInputForm.phoneNumber}]]</span></label>
+					<input type="text" th:field="*{phoneNumber}" />
+				</li>
+			</ul>
+
+			<ul class="payment_method_select">
+				<li>
+					<label class="input_title">[[#{data.paymethod}]]</label>
+				</li>
+				<li>
+					<label class="radio_label">
+						<input type="radio" th:field="*{payMethod}" value="1" />[[#{paymethod.credit.str}]]
+					</label>
+				</li>
+				<li>
+					<label class="radio_label">
+						<input type="radio" th:field="*{payMethod}" value="2" />[[#{paymethod.bank.str}]]
+					</label>
+				</li>
+			
+				<li>
+					<label class="radio_label">
+						<input type="radio" th:field="*{payMethod}" value="4" />[[#{paymethod.emoney.str}]]
+					</label>
+				</li>
+				<li>
+					<label class="radio_label">
+						<input type="radio" th:field="*{payMethod}" value="5" />[[#{paymethod.convenience.str}]]
+					</label>
+				</li>
+			</ul>
+
+			<input type="submit" value="ご注文の確定" class="send_button" />
+		</form>
+		<form th:action="@{/client/cart/list}" method="get">
+			<input type="submit" value="戻る" class="back_button" />
+		</form>
+	</div>
+</body>
+
+</html>

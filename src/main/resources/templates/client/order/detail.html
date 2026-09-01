@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_5block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{order}+#{title.detail}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="user">
+	<h2 th:class="title" th:text="#{order}+#{title.detail}"></h2>
+
+	<div class="info_form_area">
+		<table class="detail_table payment">
+			<tr>
+				<th>[[#{data.client.order.date}]]</th>
+				<td th:text="${order.insertDate}"></td>
+			</tr>
+			<tr>
+				<th>[[#{data.paymethod}]]</th>
+				<td th:switch="${order.payMethod}">
+					<span th:case="'1'">[[#{paymethod.credit.str}]]</span>
+					<span th:case="'2'">[[#{paymethod.bank.str}]]</span>
+					<span th:case="'3'">[[#{paymethod.onarrival.str}]]</span>
+					<span th:case="'4'">[[#{paymethod.emoney.str}]]</span>
+					<span th:case="'5'">[[#{paymethod.convenience.str}]]</span>
+				</td>
+			</tr>
+			<tr>
+				<th>[[#{orderInputForm.name}]]</th>
+				<td th:text="${order.name}"></td>
+			</tr>
+			<tr>
+				<th>[[#{orderInputForm.phoneNumber}]]</th>
+				<td th:text="${order.phoneNumber}"></td>
+			</tr>
+		</table>
+		<table class="list_table detail">
+			<tr>
+				<th>[[#{data.item.name}]]</th>
+				<th>[[#{data.unit.price}]]</th>
+			</tr>
+			<tr th:each="orderProduct: ${orderProducts}">
+				<td th:text="${orderProduct.product.name}"></td>
+				<td th:text="${orderProduct.price}"></td>
+			</tr>
+			<tr>
+				<td class="total">[[#{data.total}]]</td>
+				<td class="total" th:text="${total}"></td>
+			</tr>
+		</table>
+		<div class="detail_button_area">
+			<form th:action="@{/client/order/receipt/{id}(id=${order.id})}" method="get" target="_blank">
+				<input type="submit" value="領収書を表示" class="send_button" />
+			</form>
+			<form th:action="@{/client/order/list}" method="get">
+				<input type="submit" value="戻る" class="back_button" />
+			</form>
+		</div>
+	</div>
+</body>
+
+</html>

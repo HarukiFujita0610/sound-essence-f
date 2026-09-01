@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_5block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{favorite}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="user favorite_list">
+
+	<h2 th:class="title" th:text="#{favorite}"></h2>
+
+	<p class="list_empty_message" th:text="#{msg.favorite.list.none}" th:if="${#lists.isEmpty(favorites)}"></p>
+
+	<div class="item_list" th:if="!${#lists.isEmpty(favorites)}">
+		<!--/* お気に入り商品一覧 */-->
+		<th:block th:each="favorite : ${favorites}">
+			<div class="item">
+				<a class="item_image_link" th:href="@{/client/item/detail/{id}(id=${favorite.product.id})}">
+					<img th:src="@{/images/{image}(image=${favorite.product.image})}" th:if="${favorite.product.image != null}" />
+					<img th:src="@{/images/common/no_image.jpg}" th:if="${favorite.product.image == null}" />
+				</a>
+				<div class="item_name" th:text="${favorite.product.name}"></div>
+				<div class="item_download_count" th:text="'📥 ' + (${favorite.product.downloadCount} ?: 0)"></div>
+				<form th:action="@{/client/favorite/remove}" method="post" class="item_delete_form">
+					<input type="hidden" name="id" th:value="${favorite.product.id}" />
+					<input type="hidden" name="redirect" value="list" />
+					<input type="submit" value="削除" class="delete" />
+				</form>
+			</div>
+		</th:block>
+	</div>
+
+</body>
+
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_5block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{myproduct}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="user myproduct_list">
+
+	<h2 th:class="title" th:text="#{myproduct}"></h2>
+
+	<p th:text="#{msg.myproduct.list.none}" th:if="${#lists.isEmpty(items)}"></p>
+
+	<th:block th:if="!${#lists.isEmpty(items)}">
+		<table class="list_table item_detail">
+			<tr>
+				<th th:text="#{data.item.image}"></th>
+				<th th:text="#{data.item.name}"></th>
+				<th th:text="#{data.operate}"></th>
+			</tr>
+			<!--/* 購入済み商品一覧 */-->
+			<tr th:each="item : ${items}">
+				<td class="image">
+					<img th:src="@{/images/{image}(image=${item.image})}" th:if="${item.image != null}" />
+					<img th:src="@{/images/common/no_image.jpg}" th:if="${item.image == null}" />
+				</td>
+				<td><a th:href="@{/client/item/detail/{id}(id=${item.id})}" th:text="${item.name}"></a></td>
+				<td>
+					<a th:if="${!#strings.isEmpty(item.retailSound)}"
+						th:href="@{/client/myproduct/download/{id}(id=${item.id})}"
+						class="send_button">[[#{msg.myproduct.download}]]</a>
+					<a th:href="@{/client/order/detail/{orderId}(orderId=${orderIdMap.get(item.id)})}"
+						class="send_button">[[#{msg.myproduct.order.detail}]]</a>
+				</td>
+			</tr>
+		</table>
+	</th:block>
+
+</body>
+
+</html>

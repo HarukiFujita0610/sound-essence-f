@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_5block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{item}+#{title.list}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="user item_list">
+
+	<h2 th:class="title" th:text="#{item}+#{title.list}"></h2>
+
+	<div class="sorted_by">
+		<span th:if="${sortType == 1}" th:text="#{sort.latest.str}"></span>
+		<a th:unless="${sortType == 1}" th:href="@{/client/item/list(sortType=1,categoryId=${categoryId},bpmMin=${bpmMin},bpmMax=${bpmMax},keySignature=${keySignature})}" th:text="#{sort.latest.str}"></a>
+		<span th:if="${sortType == 2}" th:text="#{sort.hotsell.str}"></span>
+		<a th:unless="${sortType == 2}" th:href="@{/client/item/list(sortType=2,categoryId=${categoryId},bpmMin=${bpmMin},bpmMax=${bpmMax},keySignature=${keySignature})}" th:text="#{sort.hotsell.str}"></a>
+		<span th:if="${sortType == 3}" th:text="#{sort.download.str}"></span>
+		<a th:unless="${sortType == 3}" th:href="@{/client/item/list(sortType=3,categoryId=${categoryId},bpmMin=${bpmMin},bpmMax=${bpmMax},keySignature=${keySignature})}" th:text="#{sort.download.str}"></a>
+	</div>
+
+	<div th:if="${#lists.isEmpty(items)}">
+		<p th:text="#{msg.client.item.list.none}"></p>
+	</div>
+
+	<div class="item_list">
+		<th:block th:each="item : ${items}">
+			<!--/* 1件分の商品情報 */-->
+			<div class="item">
+				<span class="new_badge" th:if="${item.newItem}" th:text="#{item.new.badge}"></span>
+				<a class="item_image_link" th:href="@{/client/item/detail/{id}(id=${item.id})}">
+					<img th:src="@{/images/{image}(image=${item.image})}" th:if="${item.image != null}" />
+					<img th:src="@{/images/common/no_image.jpg}" th:if="${item.image == null}" />
+				</a>
+				<div class="item_name" th:text="${item.name}"></div>
+				<div class="item_download_count" th:text="'📥 ' + (${item.downloadCount} ?: 0)"></div>
+				<button class="favorite_quick_button"
+						th:attr="data-product-id=${item.id}"
+						th:classappend="${item.isFavorite} ? 'active' : ''"
+						th:text="${item.isFavorite} ? '♥' : '♡'">
+			</button>
+			</div>
+		</th:block>
+	</div>
+
+	<script th:inline="javascript">
+	/*<![CDATA[*/
+const favoriteToggleUrl = /*[[@{/client/favorite/toggle}]]*/ '/client/favorite/toggle';
+/*]]>*/
+
+document.querySelectorAll('.favorite_quick_button').forEach(function(button) {
+    console.log('ボタン発見:', button);
+    button.addEventListener('click', function() {
+        
+        const productId = button.getAttribute('data-product-id');
+		console.log('クリックされた! productId:', productId);
+
+        fetch('/shared_shop/client/favorite/toggle', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: 'id=' + productId
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (data.isFavorite) {
+                    button.classList.add('active');
+					button.textContent = '♥';
+                } else {
+                    button.classList.remove('active');
+					button.textContent = '♡';
+                }
+				//アニメーション差し込み
+				button.classList.add('animate');
+				setTimeout(() => button.classList.remove('animate'), 300);
+            } else {
+                alert(data.message);
+            }
+        });
+    });
+});
+</script>
+
+</body>
+
+</html>

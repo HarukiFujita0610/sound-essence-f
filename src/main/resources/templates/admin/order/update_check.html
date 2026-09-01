@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_4block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{order}+#{title.update.check}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="admin order_update_check_admin">
+	<h2 th:class="title" th:text="#{order}+#{title.update.check}"></h2>
+	<p th:class="check_message" th:text="#{msg.update.check}"></p>
+
+	<div class="info_form_area">
+		<!--/* 変更不可の注文情報(参照表示のみ) */-->
+		<table class="detail_table payment" th:object="${order}">
+			<tr>
+				<th>[[#{data.order.date}]]</th>
+				<td th:text="*{insertDate}"></td>
+			</tr>
+			<tr>
+				<th>[[#{data.paymethod}]]</th>
+				<td th:switch="*{payMethod}">
+					<span th:case="'1'">[[#{paymethod.credit.str}]]</span>
+					<span th:case="'2'">[[#{paymethod.bank.str}]]</span>
+					<span th:case="'3'">[[#{paymethod.onarrival.str}]]</span>
+					<span th:case="'4'">[[#{paymethod.emoney.str}]]</span>
+					<span th:case="'5'">[[#{paymethod.convenience.str}]]</span>
+				</td>
+			</tr>
+		</table>
+
+		<table class="list_table detail">
+			<tr>
+				<th>[[#{data.item.name}]]</th>
+				<th>[[#{data.unit.price}]]</th>
+			</tr>
+			<tr th:each="orderItem: ${orderItemBeans}">
+				<td th:text="${orderItem.product.name}"></td>
+				<td th:text="${orderItem.price}"></td>
+			</tr>
+			<tr>
+				<td class="total">[[#{data.total}]]</td>
+				<td th:text="${total}"></td>
+			</tr>
+		</table>
+
+		<!--/* 変更後の氏名・電話番号 */-->
+		<div class="user_info_form_area" th:object="${orderForm}">
+			<ul class="input_list">
+				<li>
+					<span class="input_title">[[#{orderInputForm.name}]]</span>
+					<span class="input_value" th:text="*{name}"></span>
+				</li>
+				<li>
+					<span class="input_title">[[#{orderInputForm.phoneNumber}]]</span>
+					<span class="input_value" th:text="*{phoneNumber}"></span>
+				</li>
+			</ul>
+
+			<form th:action="@{/admin/order/update/complete}" method="post">
+				<input type="submit" value="登録" class="send_button" />
+			</form>
+			<form th:action="@{/admin/order/update/input/{id}(id=*{id})}" method="post">
+				<input type="submit" value="戻る" class="back_button" />
+			</form>
+		</div>
+	</div>
+</body>
+
+</html>

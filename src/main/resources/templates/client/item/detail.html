@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_5block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{item}+#{title.detail}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="user">
+
+	<h2 th:class="title" th:text="#{item}+#{title.detail}"></h2>
+
+	<div class="info_form_area" th:object="${item}">
+		<div class="item_detail_area">
+			<div controlsList="nodownload" oncontextmenu="return false"class="item_image_area">
+				<img th:if="*{image != null}" th:src="@{/images/{image}(image=*{image})}"></img>
+				<img th:if="*{image == null}" th:src="@{/images/common/no_image.jpg}"></img>
+			</div>
+			<dl class="item_detail_list">
+				<dt>[[#{data.item.name}]]</dt>
+				<dd th:text="*{name}"></dd>
+				<dt>[[#{data.item.price}]]</dt>
+				<dd th:text="*{price}"></dd>
+				<dt>[[#{data.category}]]</dt>
+				<dd>
+					<span th:each="categoryName, stat : *{categoryNames}"
+						th:text="${stat.last} ? ${categoryName} : ${categoryName + ', '}"></span>
+				</dd>
+				<dt>[[#{data.item.download.count}]]</dt>
+				<dd th:text="(*{downloadCount} ?: 0) + '件'"></dd>
+				<th:block th:if="${item.bpm != null}">
+					<dt>[[#{data.item.bpm}]]</dt>
+					<dd th:text="*{bpm}"></dd>
+				</th:block>
+				<th:block th:if="${!#strings.isEmpty(item.keySignature)}">
+					<dt>[[#{data.item.key}]]</dt>
+					<dd th:text="*{keySignature}"></dd>
+				</th:block>
+				<dt>[[#{data.description}]]</dt>
+				<dd th:text="*{description}"></dd>
+				<th:block th:if="${!#strings.isEmpty(item.trialSound)}">
+					<dt>[[#{data.item.trial}]]</dt>
+					<dd>
+						<audio controls controlsList="nodownload" oncontextmenu="return false"th:src="@{/images/{file}(file=*{trialSound})}">
+							Your browser does not support the audio element.
+						</audio>
+					</dd>
+				</th:block>
+				<th:block th:if="${!#strings.isEmpty(item.licenseInfo)}">
+					<dt>[[#{data.item.license}]]</dt>
+					<dd th:text="*{licenseInfo}"></dd>
+				</th:block>
+				<th:block th:if="${!#strings.isEmpty(item.sampleUrl)}">
+					<dt>[[#{data.item.sample}]]</dt>
+					<dd>
+						<a th:href="*{sampleUrl}" th:text="*{sampleUrl}" target="_blank" rel="noopener noreferrer"></a>
+					</dd>
+				</th:block>
+			</dl>
+		</div>
+		<div class="detail_button_area">
+			<ul class="error_message" th:if="${cartMessageKey != null}">
+				<li class="error_msg">
+					<span th:text="#{${cartMessageKey}}"></span>
+				</li>
+			</ul>
+			<form th:action="@{/client/cart/add}" method="post" class="user_info_form">
+				<input type="hidden" th:field="*{id}" />
+				<input type="submit" value="カートに入れる" class="add_button" />
+			</form>
+			<th:block th:if="${loggedIn}">
+				<form th:if="${!isFavorite}" th:action="@{/client/favorite/add}" method="post" class="user_info_form">
+					<input type="hidden" th:field="*{id}" />
+					<input type="submit" value="お気に入りに追加" class="add_button" />
+				</form>
+				<form th:if="${isFavorite}" th:action="@{/client/favorite/remove}" method="post" class="user_info_form">
+					<input type="hidden" th:field="*{id}" />
+					<input type="submit" value="お気に入りから削除" class="delete" />
+				</form>
+			</th:block>
+			<form th:action="@{/}" method="post">
+				<input type="submit" value="戻る" class="back_button" />
+			</form>
+		</div>
+	</div>
+
+	<div class="related_items_area" th:if="${!#lists.isEmpty(relatedItems)}">
+		<h3 class="title">関連商品</h3>
+		<div class="item_list">
+			<th:block th:each="relatedItem : ${relatedItems}">
+				<!--/* 1件分の関連商品情報 */-->
+				<div class="item">
+					<a class="item_image_link" th:href="@{/client/item/detail/{id}(id=${relatedItem.id})}">
+						<img th:src="@{/images/{image}(image=${relatedItem.image})}" th:if="${relatedItem.image != null}" />
+						<img th:src="@{/images/common/no_image.jpg}" th:if="${relatedItem.image == null}" />
+					</a>
+					<div class="item_name" th:text="${relatedItem.name}"></div>
+					<div class="item_download_count" th:text="'📥 ' + (${relatedItem.downloadCount} ?: 0)"></div>
+				</div>
+			</th:block>
+		</div>
+	</div>
+
+</body>
+
+</html>

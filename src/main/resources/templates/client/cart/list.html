@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_5block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{cart}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="user cart_list">
+
+	<h2 th:class="title" th:text="#{cart}"></h2>
+
+	<p class="list_empty_message" th:text="#{msg.cart.list.none}" th:if="${#lists.isEmpty(cart.products)}"></p>
+
+	<th:block th:if="!${#lists.isEmpty(cart.products)}">
+		<table class="list_table item_detail">
+			<tr>
+				<th th:text="#{data.item.image}"></th>
+				<th th:text="#{data.item.name}"></th>
+				<th th:text="#{data.item.price}"></th>
+				<th th:text="#{list.title.action}"></th>
+			</tr>
+			<!--/* カート内商品一覧 */-->
+			<tr th:each="cartProduct : ${cart.products}">
+				<td class="image">
+					<img th:src="@{/images/{image}(image=${cartProduct.product.image})}" th:if="${cartProduct.product.image != null}" />
+					<img th:src="@{/images/common/no_image.jpg}" th:if="${cartProduct.product.image == null}" />
+				</td>
+				<td><a th:href="@{/client/item/detail/{id}(id=${cartProduct.product.id})}" th:text="${cartProduct.product.name}"></a></td>
+				<td th:text="${cartProduct.product.price}"></td>
+				<td>
+					<form th:action="@{/client/cart/remove}" method="post">
+						<input type="hidden" name="id" th:value="${cartProduct.product.id}" />
+						<input type="submit" value="削除" class="delete" />
+					</form>
+				</td>
+			</tr>
+		</table>
+		<div class="user_info_form_area shopping_button">
+			<form th:action="@{/client/order/input}" method="get">
+				<input type="submit" value="購入手続きへ進む" class="send_button" />
+			</form>
+		</div>
+	</th:block>
+
+</body>
+
+</html>

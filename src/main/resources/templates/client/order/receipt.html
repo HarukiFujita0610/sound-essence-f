@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8" />
+	<title th:text="'領収書 | SoundEssence-F'"></title>
+	<style>
+		body {
+			font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+			color: #222;
+			max-width: 720px;
+			margin: 40px auto;
+			padding: 0 20px;
+		}
+
+		h1 {
+			text-align: center;
+			letter-spacing: 0.5em;
+			font-size: 1.6em;
+			margin-bottom: 2em;
+		}
+
+		.issue_date {
+			text-align: right;
+			margin-bottom: 2em;
+		}
+
+		.recipient {
+			font-size: 1.3em;
+			border-bottom: 2px solid #222;
+			padding-bottom: 0.3em;
+			margin-bottom: 2em;
+			display: inline-block;
+		}
+
+		.total_amount {
+			font-size: 1.4em;
+			font-weight: bold;
+			border: 2px solid #222;
+			padding: 0.6em 1em;
+			margin-bottom: 1em;
+		}
+
+		.description {
+			margin-bottom: 2em;
+		}
+
+		table.receipt_detail {
+			width: 100%;
+			border-collapse: collapse;
+			margin-bottom: 2em;
+		}
+
+		table.receipt_detail th,
+		table.receipt_detail td {
+			border-bottom: 1px solid #999;
+			padding: 0.5em;
+			text-align: left;
+		}
+
+		table.receipt_detail th {
+			background-color: #f0f0f0;
+		}
+
+		table.receipt_detail td.price,
+		table.receipt_detail th.price {
+			text-align: right;
+		}
+
+		table.receipt_detail tr.total td {
+			border-top: 2px solid #222;
+			border-bottom: none;
+			font-weight: bold;
+		}
+
+		.issuer {
+			text-align: right;
+			margin-top: 3em;
+		}
+
+		.print_button_area {
+			text-align: center;
+			margin-bottom: 2em;
+		}
+
+		@media print {
+			.no-print {
+				display: none;
+			}
+
+			body {
+				margin: 0;
+			}
+		}
+	</style>
+</head>
+
+<body>
+
+	<div class="print_button_area no-print">
+		<button type="button" onclick="window.print()">印刷する</button>
+	</div>
+
+	<h1>領収書</h1>
+
+	<div class="issue_date" th:text="${issueDate}"></div>
+
+	<div class="recipient" th:text="${recipientName} + ' 様'"></div>
+
+	<div class="total_amount" th:text="'ご請求金額　' + ${total} + '円'"></div>
+
+	<div class="description">但し、サンプル音源代として</div>
+
+	<table class="receipt_detail">
+		<tr>
+			<th>品名</th>
+			<th class="price">価格</th>
+		</tr>
+		<tr th:each="orderProduct : ${orderProducts}">
+			<td th:text="${orderProduct.product.name}"></td>
+			<td class="price" th:text="${orderProduct.price} + '円'"></td>
+		</tr>
+		<tr class="total">
+			<td>合計</td>
+			<td class="price" th:text="${total} + '円'"></td>
+		</tr>
+	</table>
+
+	<div class="issuer">SoundEssence-F</div>
+
+</body>
+
+</html>

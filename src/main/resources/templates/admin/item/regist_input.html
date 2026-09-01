@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_4block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{item}+#{title.input}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="admin item_regist_input">
+	<h2 th:class="title" th:text="#{item}+#{title.input}"></h2>
+	<p th:class="input_message" th:text="#{msg.regist.input}"></p>
+
+	<div class="user_info_form_area">
+		<form th:action="@{/admin/item/regist/check}" enctype="multipart/form-data" method="post"
+			class="user_info_form" th:object="${productForm}">
+
+			<th:block th:if="${#fields.hasErrors()}">
+				<ul class="error_list">
+					<li th:each="err:${#fields.detailedErrors()}" th:text="${err.message}"></li>
+				</ul>
+				<br />
+			</th:block>
+			<ul class="input_list">
+				<li>
+					<label><span class="input_title">[[#{itemForm.name}]]</span></label>
+					<input type="text" th:field="*{name}" />
+				</li>
+				<li>
+					<label><span class="input_title">[[#{itemForm.price}]]</span></label>
+					<input type="text" th:field="*{price}" />
+				</li>
+				<li>
+					<label><span class="input_title">[[#{itemForm.bpm}]]</span></label>
+					<input type="number" th:field="*{bpm}" min="1" max="999" />
+				</li>
+				<li>
+					<label><span class="input_title">[[#{itemForm.key}]]</span></label>
+					<select th:field="*{keySignature}">
+						<option value="" th:text="#{constants.key.select.none}"></option>
+						<option th:each="key: ${musicalKeys}" th:value="${key}" th:text="${key}"></option>
+					</select>
+				</li>
+				<li>
+					<label><span class="input_title">[[#{data.category}]]</span></label>
+					<span th:each="category: ${categories}">
+						
+						<input type="checkbox" name="categoryIds" th:value="${category.id}"
+							th:id="${'category_' + category.id}"
+							th:checked="${productForm.categoryIds != null and #lists.contains(productForm.categoryIds, category.id)}"
+							class="category_checkbox" />
+
+						<label th:for="${'category_' + category.id}" th:text="${category.name}" class="category_label"></label>
+						
+					</span>
+				</li>
+				<li>
+					<label><span class="input_title">[[#{itemForm.description}]]</span></label>
+					<textarea rows="6" th:field="*{description}"></textarea>
+				</li>
+				<li>
+					<label><span class="input_title">[[#{data.item.image}]]</span></label>
+					<input type="file" id="upload_file" name="imageFile" />
+						<span th:unless="*{#strings.isEmpty(image)}">
+							<img id="image_preview" th:src="@{/images/{image}(image=*{image})}"></img>
+						</span>
+						<span th:if="*{#strings.isEmpty(image)}">
+							<img id="image_preview" th:src="@{/images/common/no_image.jpg}"></img>
+						</span>
+				</li>
+				<li>
+					<label><span class="input_title">[[#{itemForm.trialSound}]]</span></label>
+					<input type="file" id="trial_sound_file" name="trialSoundFile" accept="audio/*" />
+					<span class="input_value" th:unless="*{#strings.isEmpty(trialSound)}" th:text="*{trialSound}"></span>
+				</li>
+				<li>
+					<label><span class="input_title">[[#{itemForm.retailSound}]]</span></label>
+					<input type="file" id="retail_sound_file" name="retailSoundFile" accept="audio/*" />
+					<span class="input_value" th:unless="*{#strings.isEmpty(retailSound)}" th:text="*{retailSound}"></span>
+				</li>
+				<li>
+					<label><span class="input_title">[[#{itemForm.sampleUrl}]]</span></label>
+					<input type="text" th:field="*{sampleUrl}" placeholder="https://..." />
+				</li>
+			</ul>
+			<input type="hidden" th:field="*{image}" />
+			<input type="hidden" th:field="*{trialSound}" />
+			<input type="hidden" th:field="*{retailSound}" />
+			<input type="submit" value="確認" class="send_button" />
+		</form>
+		<form th:action="@{/admin/item/list}" method="post">
+			<input type="submit" value="戻る" class="back_button" />
+		</form>
+	</div>
+
+	<script>
+		document.getElementById('upload_file').addEventListener('change', function(event) {
+			const file = event.target.files[0];
+			if(file) {
+				const reader = new FileReader();
+				reader.onload = function(e) {
+					document.getElementById('image_preview').src = e.target.result;
+				};
+				reader.readAsDataURL(file);
+			}
+		});
+	</script>
+</body>
+
+</html>
