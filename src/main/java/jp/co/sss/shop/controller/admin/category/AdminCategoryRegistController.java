@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -16,9 +17,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import jp.co.sss.shop.bean.CategoryBean;
 import jp.co.sss.shop.entity.Category;
+import jp.co.sss.shop.entity.CategoryKeyword;
 import jp.co.sss.shop.form.CategoryForm;
+import jp.co.sss.shop.repository.CategoryKeywordRepository;
 import jp.co.sss.shop.repository.CategoryRepository;
 import jp.co.sss.shop.service.BeanTools;
+import jp.co.sss.shop.util.CategoryKeywordUtil;
 import jp.co.sss.shop.util.Constant;
 
 /**
@@ -34,6 +38,12 @@ public class AdminCategoryRegistController {
 	 */
 	@Autowired
 	CategoryRepository categoryRepository;
+
+	/**
+	 * カテゴリキーワード　リポジトリ
+	 */
+	@Autowired
+	CategoryKeywordRepository categoryKeywordRepository;
 
 	/**
 	 * セッション
@@ -109,6 +119,9 @@ public class AdminCategoryRegistController {
 	@RequestMapping(path = "/admin/category/regist/check", method = RequestMethod.POST)
 	public String registInputCheck(@Valid @ModelAttribute CategoryForm form, BindingResult result) {
 
+		// キーワードを整形(前後空白除去・空文字/重複除外)して、確認画面・登録処理で扱いやすくする
+		form.setKeywords(CategoryKeywordUtil.normalize(form.getKeywords()));
+
 		// 入力されたカテゴリ情報をセッションに保持
 		session.setAttribute("categoryForm", form);
 
@@ -150,6 +163,7 @@ public class AdminCategoryRegistController {
 	 *
 	 * @return "redirect:/admin/category/regist/complete" 登録完了画面　表示処理
 	 */
+	@Transactional
 	@RequestMapping(path = "/admin/category/regist/complete", method = RequestMethod.POST)
 	public String registComplete() {
 
@@ -166,6 +180,9 @@ public class AdminCategoryRegistController {
 		category.setDeleteFlag(Constant.NOT_DELETED);
 		// カテゴリ情報をDBに保存
 		categoryRepository.save(category);
+
+		// 入力されたキーワードを登録
+		saveKeywords(category, categoryForm.getKeywords());
 
 		//セッション情報の削除
 		session.removeAttribute("categoryForm");
@@ -194,6 +211,22 @@ public class AdminCategoryRegistController {
 	public String registCompleteFinish() {
 
 		return "admin/category/regist_complete";
+	}
+
+	/**
+	 * 入力されたキーワードを、指定カテゴリに紐づけて登録する。
+	 * 空文字・前後空白のみは除外し、重複は取り除く。
+	 *
+	 * @param category 紐づけ先カテゴリ
+	 * @param keywords 入力されたキーワードのリスト
+	 */
+	private void saveKeywords(Category category, List<String> keywords) {
+		for (String keyword : CategoryKeywordUtil.normalize(keywords)) {
+			CategoryKeyword categoryKeyword = new CategoryKeyword();
+			categoryKeyword.setCategory(category);
+			categoryKeyword.setKeyword(keyword);
+			categoryKeywordRepository.save(categoryKeyword);
+		}
 	}
 
 }

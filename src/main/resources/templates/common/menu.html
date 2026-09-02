@@ -9,6 +9,7 @@
 	<ul th:fragment="layout-menu" th:class="navi_menu">
 		<li><a th:href="@{/}" th:text="#{top}"></a></li>
 		<li><a th:href="@{/client/item/list}" th:text="#{item}+#{title.list}"></a></li>
+		<li><a th:href="@{/client/event/list}" th:text="#{event}+#{title.list}"></a></li>
 		<li><a th:href="@{/client/cart/list}" th:text="#{cart}"></a></li>
 		<th:block th:if="${session.user != null}">
 			<li><a th:href="@{/client/favorite/list}" th:text="#{favorite}"></a></li>

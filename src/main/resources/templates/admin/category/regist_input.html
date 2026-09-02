@@ -26,10 +26,21 @@
 				<li><label> <span class="input_title">[[#{categoryForm.name}]]</span></label>
 					<input type="text" th:field="*{name}" />
 				</li>
-				<li><label> <span class="input_title">[[#{categoryForm.description}]]</span></label> 
+				<li><label> <span class="input_title">[[#{categoryForm.description}]]</span></label>
 				 <textarea
 					name="description" th:inline="text" rows="6"
 					th:text="*{description}"></textarea>
+				</li>
+				<li>
+					<label><span class="input_title">[[#{categoryForm.keyword}]]</span></label>
+					<div id="keyword_list">
+						<div class="keyword_row" th:each="keyword : *{keywords}">
+							<input type="text" name="keywords" th:value="${keyword}" maxlength="50"
+								class="keyword_input" />
+							<button type="button" class="keyword_remove">削除</button>
+						</div>
+					</div>
+					<button type="button" id="keyword_add">キーワードを追加</button>
 				</li>
 			</ul>
 			<input type="submit" value="確認" class="send_button" />
@@ -38,6 +49,42 @@
 			<input type="submit" value="戻る" class="back_button" />
 		</form>
 	</div>
+
+	<script>
+		(function () {
+			var list = document.getElementById('keyword_list');
+
+			function newRow() {
+				var row = document.createElement('div');
+				row.className = 'keyword_row';
+				row.innerHTML =
+					'<input type="text" name="keywords" maxlength="50" class="keyword_input" />' +
+					'<button type="button" class="keyword_remove">削除</button>';
+				return row;
+			}
+
+			// 初期表示で1行も無い場合は、空の入力欄を1つ表示する
+			if (list.querySelectorAll('.keyword_row').length === 0) {
+				list.appendChild(newRow());
+			}
+
+			document.getElementById('keyword_add').addEventListener('click', function () {
+				list.appendChild(newRow());
+			});
+
+			list.addEventListener('click', function (e) {
+				if (e.target.classList.contains('keyword_remove')) {
+					var rows = list.querySelectorAll('.keyword_row');
+					if (rows.length > 1) {
+						e.target.closest('.keyword_row').remove();
+					} else {
+						// 最後の1行は消さずに空にする
+						e.target.closest('.keyword_row').querySelector('.keyword_input').value = '';
+					}
+				}
+			});
+		})();
+	</script>
 </body>
 
 </html>

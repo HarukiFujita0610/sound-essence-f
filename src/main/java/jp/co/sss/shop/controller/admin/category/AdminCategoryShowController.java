@@ -1,5 +1,6 @@
 package jp.co.sss.shop.controller.admin.category;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.servlet.http.HttpSession;
@@ -16,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import jp.co.sss.shop.bean.CategoryBean;
 import jp.co.sss.shop.entity.Category;
+import jp.co.sss.shop.entity.CategoryKeyword;
+import jp.co.sss.shop.repository.CategoryKeywordRepository;
 import jp.co.sss.shop.repository.CategoryRepository;
 import jp.co.sss.shop.util.Constant;
 
@@ -32,6 +35,13 @@ public class AdminCategoryShowController {
 	 */
 	@Autowired
 	CategoryRepository categoryRepository;
+
+	/**
+	 * カテゴリキーワード　リポジトリ
+	 */
+	@Autowired
+	CategoryKeywordRepository categoryKeywordRepository;
+
 	/**
 	 * セッション
 	 */
@@ -95,8 +105,15 @@ public class AdminCategoryShowController {
 		// Categoryエンティティの各フィールドの値をCategoryBeanにコピー
 		BeanUtils.copyProperties(category, categoryBean);
 
+		// このカテゴリに登録されているキーワードを取得
+		List<String> keywords = new ArrayList<>();
+		for (CategoryKeyword categoryKeyword : categoryKeywordRepository.findByCategory(category)) {
+			keywords.add(categoryKeyword.getKeyword());
+		}
+
 		// カテゴリ情報をViewへ渡す
 		model.addAttribute("category", categoryBean);
+		model.addAttribute("keywords", keywords);
 		//カテゴリ登録・変更・削除用のセッションスコープを初期化
 		session.removeAttribute("categoryForm");
 

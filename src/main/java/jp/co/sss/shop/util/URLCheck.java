@@ -41,6 +41,7 @@ public class URLCheck {
 				|| requestURL.indexOf("admin/user") != -1
 				|| requestURL.indexOf("admin/category") != -1
 				|| requestURL.indexOf("admin/item") != -1
+				|| requestURL.indexOf("admin/event") != -1
 				|| requestURL.indexOf("admin/order") != -1
 				|| requestURL.endsWith("/logout")) {
 			// URLのリクエスト先がフィルタ実行対象である場合
@@ -64,6 +65,7 @@ public class URLCheck {
 				|| isURLForSystemAdmin(requestURL)
 				|| requestURL.indexOf("admin/category") != -1
 				|| requestURL.indexOf("admin/item") != -1
+				|| requestURL.indexOf("admin/event") != -1
 				|| requestURL.indexOf("admin/order") != -1) {
 			// URLのリクエスト先がフィルタ実行対象である場合
 			isCheckURLOK = true;
@@ -117,6 +119,8 @@ public class URLCheck {
 				&& !requestURL.endsWith("/client/item/list")
 				&& requestURL.indexOf("/client/item/list/") == -1
 				&& requestURL.indexOf("/client/item/detail/") == -1
+				&& !requestURL.endsWith("/client/event/list")
+				&& requestURL.indexOf("/client/event/detail/") == -1
 				&& requestURL.indexOf("/client/user/delete/") == -1
 				&& !requestURL.endsWith("/client/user/regist/input/init")
 				&& !requestURL.endsWith("/client/user/regist/input")
@@ -150,6 +154,8 @@ public class URLCheck {
 						|| requestURL.indexOf("/item/detail") != -1
 						|| requestURL.indexOf("/admin/item/regist/input") != -1
 						|| requestURL.indexOf("/admin/item/update/input") != -1
+						|| requestURL.indexOf("/admin/event/regist/input") != -1
+						|| requestURL.indexOf("/admin/event/update/input") != -1
 						|| requestURL.indexOf("/client/basket") != -1
 						|| requestURL.indexOf("/client/order/address") != -1
 						|| requestURL.indexOf("/client/order/payment/input") != -1

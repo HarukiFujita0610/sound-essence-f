@@ -1,5 +1,6 @@
 package jp.co.sss.shop.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jp.co.sss.shop.bean.CategoryBean;
+import jp.co.sss.shop.bean.EventBean;
 import jp.co.sss.shop.bean.ProductBean;
 import jp.co.sss.shop.bean.OrderBean;
 import jp.co.sss.shop.bean.OrderProductBean;
@@ -15,13 +17,17 @@ import jp.co.sss.shop.bean.CartBean;
 import jp.co.sss.shop.bean.CartProductBean;
 import jp.co.sss.shop.bean.FavoriteBean;
 import jp.co.sss.shop.entity.Category;
+import jp.co.sss.shop.entity.Event;
+import jp.co.sss.shop.entity.EventCategory;
 import jp.co.sss.shop.entity.Product;
 import jp.co.sss.shop.entity.ProductCategory;
 import jp.co.sss.shop.entity.Order;
 import jp.co.sss.shop.entity.OrderProduct;
 import jp.co.sss.shop.entity.CartProduct;
 import jp.co.sss.shop.entity.Favorite;
+import jp.co.sss.shop.form.EventForm;
 import jp.co.sss.shop.form.ProductForm;
+import jp.co.sss.shop.repository.EventCategoryRepository;
 import jp.co.sss.shop.repository.ProductCategoryRepository;
 
 
@@ -35,7 +41,10 @@ public class BeanTools {
 
 	@Autowired
 	ProductCategoryRepository productCategoryRepository;
-	
+
+	@Autowired
+	EventCategoryRepository eventCategoryRepository;
+
 	/**
 	 * ItemFormクラスの各フィールドの値をItemBeanクラスにコピー
 	 *
@@ -282,5 +291,107 @@ public List<OrderProductBean> generateOrderProductBeanList(List<OrderProduct> or
 		}
 
 		return favoriteBeanList;
+	}
+
+	/**
+	 * EventFormクラスの各フィールドの値をEventエンティティにコピー
+	 *
+	 * @param form コピー元のオブジェクト
+	 * @return コピー先のエンティティ
+	 */
+	public Event copyEventFormToEntity(EventForm form) {
+		Event entity = new Event();
+
+		BeanUtils.copyProperties(form, entity);
+
+		if (form.getId() != null) {
+			entity.setId(form.getId());
+		}
+
+		return entity;
+	}
+
+	/**
+	 * Eventエンティティの各フィールドの値をEventFormクラスにコピー
+	 *
+	 * @param entity コピー元のエンティティ
+	 * @return コピー先のオブジェクト
+	 */
+	public EventForm copyEntityToEventForm(Event entity) {
+		EventForm form = new EventForm();
+
+		BeanUtils.copyProperties(entity, form);
+
+		// 中間テーブルから、このイベントに紐づくカテゴリ情報を取得
+		List<EventCategory> eventCategories = eventCategoryRepository.findByEvent(entity);
+
+		List<Integer> categoryIds = new ArrayList<>();
+		List<String> categoryNames = new ArrayList<>();
+		for (EventCategory ec : eventCategories) {
+			categoryIds.add(ec.getCategory().getId());
+			categoryNames.add(ec.getCategory().getName());
+		}
+
+		form.setCategoryIds(categoryIds);
+		form.setCategoryNames(categoryNames);
+
+		return form;
+	}
+
+	/**
+	 * Eventエンティティの各フィールドの値をEventBeanクラスにコピー
+	 *
+	 * @param entity コピー元のエンティティ
+	 * @return コピー先のオブジェクト
+	 */
+	public EventBean copyEntityToEventBean(Event entity) {
+		EventBean bean = new EventBean();
+
+		BeanUtils.copyProperties(entity, bean);
+
+		// 中間テーブルから、このイベントに紐づくカテゴリ情報を取得
+		List<EventCategory> eventCategories = eventCategoryRepository.findByEvent(entity);
+
+		List<Integer> categoryIds = new ArrayList<>();
+		List<String> categoryNames = new ArrayList<>();
+		for (EventCategory ec : eventCategories) {
+			categoryIds.add(ec.getCategory().getId());
+			categoryNames.add(ec.getCategory().getName());
+		}
+
+		bean.setCategoryIds(categoryIds);
+		bean.setCategoryNames(categoryNames);
+		bean.setOngoing(isEventOngoing(entity));
+
+		return bean;
+	}
+
+	/**
+	 * Eventエンティティのリストから、EventBeanのリストを生成
+	 *
+	 * @param entityList コピー元のエンティティ(リスト形式)
+	 * @return コピー先のオブジェクト(リスト形式)
+	 */
+	public List<EventBean> copyEntityListToEventBeanList(List<Event> entityList) {
+		List<EventBean> beanList = new ArrayList<>();
+
+		for (Event entity : entityList) {
+			beanList.add(copyEntityToEventBean(entity));
+		}
+
+		return beanList;
+	}
+
+	/**
+	 * イベントが本日時点で開催中かどうかを判定する
+	 *
+	 * @param entity イベントエンティティ
+	 * @return true:開催中、false:開催前または終了済み
+	 */
+	private boolean isEventOngoing(Event entity) {
+		LocalDate today = LocalDate.now();
+		return entity.getStartDate() != null && entity.getEndDate() != null
+				&& !today.isBefore(entity.getStartDate())
+				&& !today.isAfter(entity.getEndDate());
 	}
 }

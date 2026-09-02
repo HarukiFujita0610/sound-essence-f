@@ -21,6 +21,13 @@
 				<span class="input_title">[[#{categoryForm.description}]]</span>
 				<span class="input_value" th:text="*{description}"></span>
 			</li>
+			<li>
+				<span class="input_title">[[#{categoryForm.keyword}]]</span>
+				<span class="input_value">
+					<span th:each="keyword, stat : *{keywords}"
+						th:text="${stat.last} ? ${keyword} : ${keyword + ', '}"></span>
+				</span>
+			</li>
 		</ul>
 
 		<form th:action="@{/admin/category/regist/complete}" method="post" class="user_info_form">

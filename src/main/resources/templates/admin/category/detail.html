@@ -20,6 +20,14 @@
 					<span class="input_title">[[#{categoryForm.description}]]</span>
 					<span class="input_value" th:text="*{description}"></span>
 				</li>
+				<li>
+					<span class="input_title">[[#{categoryForm.keyword}]]</span>
+					<span class="input_value">
+						<span th:if="${#lists.isEmpty(keywords)}" th:text="#{label.none}"></span>
+						<span th:each="keyword, stat : ${keywords}"
+							th:text="${stat.last} ? ${keyword} : ${keyword + ', '}"></span>
+					</span>
+				</li>
 			</ul>
 		</div>
 

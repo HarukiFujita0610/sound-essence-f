@@ -1,6 +1,8 @@
 package jp.co.sss.shop.form;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -35,6 +37,11 @@ public class CategoryForm implements Serializable {
 	 */
 	@Size(max = 30, message = "{text.maxsize.message}")
 	private String description = "";
+
+	/**
+	 * カテゴリキーワード(自動判定用。複数登録可)
+	 */
+	private List<@Size(max = 50, message = "{text.maxsize.message}") String> keywords = new ArrayList<>();
 
 	/**
 	 * カテゴリIDの取得
@@ -82,6 +89,22 @@ public class CategoryForm implements Serializable {
 	 */
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	/**
+	 * カテゴリキーワードの取得
+	 * @return カテゴリキーワードのリスト
+	 */
+	public List<String> getKeywords() {
+		return keywords;
+	}
+
+	/**
+	 * カテゴリキーワードのセット
+	 * @param keywords カテゴリキーワードのリスト
+	 */
+	public void setKeywords(List<String> keywords) {
+		this.keywords = keywords;
 	}
 
 }

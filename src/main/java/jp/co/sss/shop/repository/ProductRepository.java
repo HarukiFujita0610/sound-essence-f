@@ -98,4 +98,19 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 			@Param(value = "excludeId") Integer excludeId,
 			@Param(value = "categoryIds") List<Integer> categoryIds,
 			Pageable pageable);
+
+	/**
+	 * 指定したカテゴリのいずれかに属する商品を、新しい順に取得(イベント詳細のおすすめ商品表示で利用)
+	 * @param deleteFlag 削除フラグ
+	 * @param categoryIds 対象のカテゴリIDリスト
+	 * @param pageable ページング情報(表示件数の上限に利用)
+	 * @return 商品エンティティのページオブジェクト
+	 */
+	@Query("SELECT DISTINCT p FROM Product p JOIN ProductCategory pc ON pc.product = p "
+			+ "WHERE p.deleteFlag = :deleteFlag AND pc.category.id IN :categoryIds "
+			+ "ORDER BY p.insertDate DESC, p.id DESC")
+	Page<Product> findByCategoryIdsForRecommend(
+			@Param(value = "deleteFlag") String deleteFlag,
+			@Param(value = "categoryIds") List<Integer> categoryIds,
+			Pageable pageable);
 }

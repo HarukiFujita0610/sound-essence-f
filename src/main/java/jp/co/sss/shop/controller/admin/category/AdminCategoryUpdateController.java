@@ -1,6 +1,7 @@
 package jp.co.sss.shop.controller.admin.category;
 
 import java.sql.Date;
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.servlet.http.HttpSession;
@@ -9,6 +10,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -18,9 +20,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import jp.co.sss.shop.bean.CategoryBean;
 import jp.co.sss.shop.entity.Category;
+import jp.co.sss.shop.entity.CategoryKeyword;
 import jp.co.sss.shop.form.CategoryForm;
+import jp.co.sss.shop.repository.CategoryKeywordRepository;
 import jp.co.sss.shop.repository.CategoryRepository;
 import jp.co.sss.shop.service.BeanTools;
+import jp.co.sss.shop.util.CategoryKeywordUtil;
 import jp.co.sss.shop.util.Constant;
 
 /**
@@ -36,6 +41,12 @@ public class AdminCategoryUpdateController {
 	 */
 	@Autowired
 	CategoryRepository categoryRepository;
+
+	/**
+	 * カテゴリキーワード　リポジトリ
+	 */
+	@Autowired
+	CategoryKeywordRepository categoryKeywordRepository;
 
 	/**
 	 * セッション
@@ -75,6 +86,13 @@ public class AdminCategoryUpdateController {
 			// 初期表示用フォーム情報の生成しIDで取得した値を入力フォーム情報としてセット
 			categoryForm = new CategoryForm();
 			BeanUtils.copyProperties(category, categoryForm);
+
+			// 既存のキーワードを入力フォームにセット
+			List<String> keywords = new ArrayList<>();
+			for (CategoryKeyword categoryKeyword : categoryKeywordRepository.findByCategory(category)) {
+				keywords.add(categoryKeyword.getKeyword());
+			}
+			categoryForm.setKeywords(keywords);
 
 			//変更入力フォームをセッションに保持
 			session.setAttribute("categoryForm", categoryForm);
@@ -129,6 +147,9 @@ public class AdminCategoryUpdateController {
 	@RequestMapping(path = "/admin/category/update/check", method = RequestMethod.POST)
 	public String updateInputCheck(@Valid @ModelAttribute CategoryForm form, BindingResult result) {
 
+		// キーワードを整形(前後空白除去・空文字/重複除外)
+		form.setKeywords(CategoryKeywordUtil.normalize(form.getKeywords()));
+
 		// 入力されたカテゴリ情報をセッションに保持
 		session.setAttribute("categoryForm", form);
 
@@ -171,6 +192,7 @@ public class AdminCategoryUpdateController {
 	 *
 	 * @return "redirect:/admin/category/update/complete" 変更完了画面　表示へ
 	 */
+	@Transactional
 	@RequestMapping(path = "/admin/category/update/complete", method = RequestMethod.POST)
 	public String updateComplete() {
 
@@ -201,6 +223,17 @@ public class AdminCategoryUpdateController {
 
 		// カテゴリ情報を保存
 		categoryRepository.save(category);
+
+		// キーワードを入力された内容で作り直す
+		List<CategoryKeyword> currentKeywords = categoryKeywordRepository.findByCategory(category);
+		categoryKeywordRepository.deleteAll(currentKeywords);
+
+		for (String keyword : CategoryKeywordUtil.normalize(categoryForm.getKeywords())) {
+			CategoryKeyword categoryKeyword = new CategoryKeyword();
+			categoryKeyword.setCategory(category);
+			categoryKeyword.setKeyword(keyword);
+			categoryKeywordRepository.save(categoryKeyword);
+		}
 
 		//セッション情報の削除
 		session.removeAttribute("categoryForm");

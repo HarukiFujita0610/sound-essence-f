@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_4block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{event}+#{title.detail}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="admin event_detail_admin">
+	<h2 th:class="title" th:text="#{event}+#{title.detail}"></h2>
+
+	<div class="info_form_area" th:object="${event}">
+		<div class="item_detail_area">
+			<dl class="item_detail_list">
+				<dt>[[#{eventForm.name}]]</dt>
+				<dd th:text="*{name}"></dd>
+				<dt>[[#{data.event.organizer}]]</dt>
+				<dd th:text="*{organizer}"></dd>
+				<dt>[[#{data.event.period}]]</dt>
+				<dd th:text="*{startDate} + ' 〜 ' + *{endDate}"></dd>
+				<dt>[[#{data.category}]]</dt>
+				<dd>
+					<span th:each="categoryName, stat : *{categoryNames}"
+						th:text="${stat.last} ? ${categoryName} : ${categoryName + ', '}"></span>
+				</dd>
+				<dt>[[#{eventForm.description}]]</dt>
+				<dd th:text="*{description}"></dd>
+				<th:block th:if="${!#strings.isEmpty(event.referenceUrl)}">
+					<dt>[[#{data.event.reference}]]</dt>
+					<dd>
+						<a th:href="*{referenceUrl}" th:text="*{referenceUrl}" target="_blank" rel="noopener noreferrer"></a>
+					</dd>
+				</th:block>
+			</dl>
+		</div>
+
+		<div class="detail_button_area">
+			<form th:action="@{/admin/event/list}" method="post">
+				<input type="submit" value="戻る" class="back_button" />
+			</form>
+			<form th:action="@{/admin/event/update/input/{id}(id=*{id})}" method="post">
+				<input type="submit" value="変更" />
+			</form>
+			<form th:action="@{/admin/event/delete/check/{id}(id=*{id})}" method="post">
+				<input type="submit" value="削除" class="delete" />
+			</form>
+		</div>
+	</div>
+</body>
+
+</html>

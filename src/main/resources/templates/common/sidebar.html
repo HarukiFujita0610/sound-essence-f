@@ -57,6 +57,9 @@
 				<a th:href="@{/admin/item/list}" th:class="display_list" th:text="#{admin.menu.item.list}"></a>
 			</li>
 			<li th:if="${session.user.authority == 0 or session.user.authority == 1}">
+				<a th:href="@{/admin/event/list}" th:class="display_list" th:text="#{admin.menu.event.list}"></a>
+			</li>
+			<li th:if="${session.user.authority == 0 or session.user.authority == 1}">
 				<a th:href="@{/admin/category/list}" th:class="display_list" th:text="#{admin.menu.category.list}"></a>
 			</li>
 		</ul>

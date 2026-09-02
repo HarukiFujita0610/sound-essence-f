@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_5block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{event}+#{title.detail}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="user">
+
+	<h2 th:class="title" th:text="#{event}+#{title.detail}"></h2>
+
+	<div class="info_form_area" th:object="${event}">
+		<div class="item_detail_area">
+			<dl class="item_detail_list">
+				<dt>[[#{eventForm.name}]]</dt>
+				<dd>
+					<span th:text="*{name}"></span>
+					<span class="ongoing_badge" th:if="*{ongoing}" th:text="#{event.status.ongoing}"></span>
+				</dd>
+				<dt>[[#{data.event.organizer}]]</dt>
+				<dd th:text="*{organizer}"></dd>
+				<dt>[[#{data.event.period}]]</dt>
+				<dd th:text="*{startDate} + ' 〜 ' + *{endDate}"></dd>
+				<dt>[[#{data.category}]]</dt>
+				<dd>
+					<span th:each="categoryName, stat : *{categoryNames}"
+						th:text="${stat.last} ? ${categoryName} : ${categoryName + ', '}"></span>
+				</dd>
+				<dt>[[#{eventForm.description}]]</dt>
+				<dd th:text="*{description}"></dd>
+				<th:block th:if="${!#strings.isEmpty(event.referenceUrl)}">
+					<dt>[[#{data.event.reference}]]</dt>
+					<dd>
+						<a th:href="*{referenceUrl}" th:text="*{referenceUrl}" target="_blank" rel="noopener noreferrer"></a>
+					</dd>
+				</th:block>
+			</dl>
+		</div>
+
+		<div class="detail_button_area">
+			<form th:action="@{/client/event/list}" method="post">
+				<input type="submit" value="戻る" class="back_button" />
+			</form>
+		</div>
+	</div>
+
+	<div class="related_items_area" th:if="${!#lists.isEmpty(recommendedItems)}">
+		<h3 class="title" th:text="#{event.recommend.title}"></h3>
+		<div class="item_list">
+			<th:block th:each="recommendedItem : ${recommendedItems}">
+				<!--/* 1件分のおすすめ商品情報 */-->
+				<div class="item">
+					<a class="item_image_link" th:href="@{/client/item/detail/{id}(id=${recommendedItem.id})}">
+						<img th:src="@{/images/{image}(image=${recommendedItem.image})}" th:if="${recommendedItem.image != null}" />
+						<img th:src="@{/images/common/no_image.jpg}" th:if="${recommendedItem.image == null}" />
+					</a>
+					<div class="item_name" th:text="${recommendedItem.name}"></div>
+					<div class="item_download_count" th:text="'📥 ' + (${recommendedItem.downloadCount} ?: 0)"></div>
+				</div>
+			</th:block>
+		</div>
+	</div>
+
+</body>
+
+</html>

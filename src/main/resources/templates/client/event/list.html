@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{common/layout_5block :: layout(~{::title},~{::body/content()})}">
+
+<head>
+	<title th:text="#{event}+#{title.list}+' | '+ #{shop.title}"> </title>
+	<meta charset="UTF-8" />
+</head>
+
+<body class="user event_list">
+
+	<h2 th:class="title" th:text="#{event}+#{title.list}"></h2>
+
+	<div th:if="${#lists.isEmpty(events)}">
+		<p th:text="#{msg.client.event.list.none}"></p>
+	</div>
+
+	<div class="event_list" th:unless="${#lists.isEmpty(events)}">
+		<table class="list_table event_list">
+			<tbody>
+			<tr>
+				<th>[[#{eventForm.name}]]</th>
+				<th>[[#{data.event.period}]]</th>
+				<th>[[#{eventForm.organizer}]]</th>
+				<th>[[#{data.category}]]</th>
+			</tr>
+			<tr th:each="event : ${events}">
+				<td>
+					<a th:href="@{/client/event/detail/{id}(id=${event.id})}" th:text="${event.name}"></a>
+					<span class="ongoing_badge" th:if="${event.ongoing}" th:text="#{event.status.ongoing}"></span>
+				</td>
+				<td th:text="${event.startDate} + ' 〜 ' + ${event.endDate}"></td>
+				<td th:text="${event.organizer}"></td>
+				<td>
+					<span th:each="categoryName, stat : ${event.categoryNames}"
+						th:text="${stat.last} ? ${categoryName} : ${categoryName + ', '}"></span>
+				</td>
+			</tr>
+			</tbody>
+		</table>
+	</div>
+
+</body>
+
+</html>
