@@ -37,4 +37,15 @@ public interface UploadFileService {
 	 */
 	String getPlaybackUrl(String fileName);
 
+	/**
+	 * ファイルのダウンロード用に、リダイレクト先の署名付きURLを取得する処理
+	 * ローカル環境ではリダイレクト方式を用いないため常にnullを返す(呼び出し側は
+	 * アプリ経由のストリーミング配信にフォールバックすること)。
+	 * AWS環境では、対象ファイルの存在確認を行った上で、有効期限付きの署名付きURLを発行する。
+	 * @param fileName 取得対象のファイル名
+	 * @param attachmentFileName ダウンロード時にブラウザへ表示させるファイル名(Content-Disposition用)
+	 * @return リダイレクト方式が使えない場合、または対象ファイルが存在しない場合:null それ以外:署名付きURL
+	 */
+	String getDownloadRedirectUrl(String fileName, String attachmentFileName);
+
 }

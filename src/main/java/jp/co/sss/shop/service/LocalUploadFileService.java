@@ -111,4 +111,16 @@ public class LocalUploadFileService implements UploadFileService {
 				.toUriString();
 	}
 
+	/**
+	 * ファイルのダウンロード用に、リダイレクト先の署名付きURLを取得する処理
+	 * ローカル環境ではリダイレクト方式を用いないため、常にnullを返す
+	 * @param fileName 取得対象のファイル名
+	 * @param attachmentFileName ダウンロード時にブラウザへ表示させるファイル名(未使用)
+	 * @return 常にnull
+	 */
+	@Override
+	public String getDownloadRedirectUrl(String fileName, String attachmentFileName) {
+		return null;
+	}
+
 }

@@ -1,6 +1,7 @@
 package jp.co.sss.shop.controller.client.myproduct;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -160,6 +161,14 @@ public class ClientMyProductController {
 		// ログイン中の会員が、この商品を購入済みかどうかを確認(本人確認、IDOR対策)
 		if (!orderItemRepository.existsByOrder_UserAndProduct(user, product)) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+		}
+
+		// AWS環境では、署名付きURLへリダイレクトする(ローカル環境ではnullが返り、下のストリーミング処理にフォールバックする)
+		String downloadUrl = uploadFileService.getDownloadRedirectUrl(product.getRetailSound(), product.getRetailSound());
+		if (downloadUrl != null) {
+			// 総ダウンロード数をアトミックに1加算
+			productRepository.incrementDownloadCount(product.getId());
+			return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(downloadUrl)).build();
 		}
 
 		try {

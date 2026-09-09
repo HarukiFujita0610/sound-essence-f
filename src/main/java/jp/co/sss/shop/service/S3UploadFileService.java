@@ -16,6 +16,7 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
@@ -125,6 +126,42 @@ public class S3UploadFileService implements UploadFileService {
 		GetObjectRequest getObjectRequest = GetObjectRequest.builder()
 				.bucket(bucketName)
 				.key(fileName)
+				.build();
+		GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
+				.signatureDuration(Duration.ofSeconds(presignedUrlDurationSeconds))
+				.getObjectRequest(getObjectRequest)
+				.build();
+		PresignedGetObjectRequest presignedRequest = s3Presigner.presignGetObject(presignRequest);
+		return presignedRequest.url().toString();
+	}
+
+	/**
+	 * ファイルのダウンロード用に、リダイレクト先の署名付きURLを取得する処理
+	 * 事前にHeadObjectで対象ファイルの存在確認を行い、存在する場合のみ
+	 * Content-Dispositionを付与した署名付きURLを発行する。
+	 * @param fileName 取得対象のファイル名(S3オブジェクトキー)
+	 * @param attachmentFileName ダウンロード時にブラウザへ表示させるファイル名(Content-Disposition用)
+	 * @return 対象ファイルが存在しない場合:null それ以外:署名付きURL(文字列、有効期限はaws.s3.presigned-url.duration-secondsで指定した秒数)
+	 */
+	@Override
+	public String getDownloadRedirectUrl(String fileName, String attachmentFileName) {
+		if (fileName == null) {
+			return null;
+		}
+
+		try {
+			s3Client.headObject(HeadObjectRequest.builder()
+					.bucket(bucketName)
+					.key(fileName)
+					.build());
+		} catch (NoSuchKeyException e) {
+			return null;
+		}
+
+		GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+				.bucket(bucketName)
+				.key(fileName)
+				.responseContentDisposition("attachment; filename=\"" + attachmentFileName + "\"")
 				.build();
 		GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
 				.signatureDuration(Duration.ofSeconds(presignedUrlDurationSeconds))
