@@ -29,4 +29,12 @@ public interface UploadFileService {
 	 */
 	Resource loadAsResource(String fileName) throws IOException;
 
+	/**
+	 * ファイルの再生/表示用URLを取得する処理
+	 * ローカル環境ではアプリ経由の相対パス、AWS環境では有効期限付きの署名付きURLを返す
+	 * @param fileName 対象のファイル名
+	 * @return fileNameがnullの場合:null それ以外:再生/表示用URL
+	 */
+	String getPlaybackUrl(String fileName);
+
 }

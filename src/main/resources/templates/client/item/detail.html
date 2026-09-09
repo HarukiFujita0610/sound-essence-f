@@ -42,7 +42,7 @@
 				<th:block th:if="${!#strings.isEmpty(item.trialSound)}">
 					<dt>[[#{data.item.trial}]]</dt>
 					<dd>
-						<audio controls controlsList="nodownload" oncontextmenu="return false"th:src="@{/images/{file}(file=*{trialSound})}">
+						<audio controls controlsList="nodownload" oncontextmenu="return false"th:src="${trialSoundUrl}">
 							Your browser does not support the audio element.
 						</audio>
 					</dd>

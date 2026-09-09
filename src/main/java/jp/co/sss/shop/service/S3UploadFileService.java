@@ -2,6 +2,7 @@ package jp.co.sss.shop.service;
 
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
 import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +19,9 @@ import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
+import software.amazon.awssdk.services.s3.presigner.model.PresignedGetObjectRequest;
 
 /**
  * 画像・音声ファイルをS3バケットに保存/取得するサービスクラス。
@@ -37,11 +41,21 @@ public class S3UploadFileService implements UploadFileService {
 	@Value("${aws.s3.bucket-name}")
 	private String bucketName;
 
+	/** 試聴音源等の署名付きURLの有効期限(秒) */
+	@Value("${aws.s3.presigned-url.duration-seconds:300}")
+	private long presignedUrlDurationSeconds;
+
 	private final S3Client s3Client;
 
+	private final S3Presigner s3Presigner;
+
 	public S3UploadFileService(@Value("${aws.s3.region}") String region) {
+		Region awsRegion = Region.of(region);
 		this.s3Client = S3Client.builder()
-				.region(Region.of(region))
+				.region(awsRegion)
+				.build();
+		this.s3Presigner = S3Presigner.builder()
+				.region(awsRegion)
 				.build();
 	}
 
@@ -96,6 +110,28 @@ public class S3UploadFileService implements UploadFileService {
 		} catch (NoSuchKeyException e) {
 			return null;
 		}
+	}
+
+	/**
+	 * 指定したファイルに、有効期限付きの署名付きURLを発行する処理
+	 * @param fileName 対象のファイル名(S3オブジェクトキー)
+	 * @return fileNameがnullの場合:null それ以外:署名付きURL(文字列、有効期限はaws.s3.presigned-url.duration-secondsで指定した秒数)
+	 */
+	@Override
+	public String getPlaybackUrl(String fileName) {
+		if (fileName == null) {
+			return null;
+		}
+		GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+				.bucket(bucketName)
+				.key(fileName)
+				.build();
+		GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
+				.signatureDuration(Duration.ofSeconds(presignedUrlDurationSeconds))
+				.getObjectRequest(getObjectRequest)
+				.build();
+		PresignedGetObjectRequest presignedRequest = s3Presigner.presignGetObject(presignRequest);
+		return presignedRequest.url().toString();
 	}
 
 }

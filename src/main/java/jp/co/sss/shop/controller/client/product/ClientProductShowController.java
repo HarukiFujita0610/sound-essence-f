@@ -29,6 +29,7 @@ import jp.co.sss.shop.repository.OrderItemRepository;
 import jp.co.sss.shop.repository.ProductRepository;
 import jp.co.sss.shop.repository.UserRepository;
 import jp.co.sss.shop.service.BeanTools;
+import jp.co.sss.shop.service.UploadFileService;
 
 /**
  * 商品管理 一覧表示機能(一般会員用)のコントローラクラス
@@ -83,6 +84,12 @@ public class ClientProductShowController {
 	 */
 	@Autowired
 	HttpSession session;
+
+	/**
+	 * 画像・音声ファイルの再生/表示用URLを取得するサービス
+	 */
+	@Autowired
+	UploadFileService uploadFileService;
 
 	/**
 	 * トップ画面 表示処理
@@ -254,6 +261,9 @@ public class ClientProductShowController {
 
 		// 商品情報をViewへ渡す
 		model.addAttribute("item", itemBean);
+
+		// 試聴音源の再生用URLを生成してViewへ渡す(ローカル環境ではローカルパス、AWS環境では有効期限付きの署名付きURL)
+		model.addAttribute("trialSoundUrl", uploadFileService.getPlaybackUrl(itemBean.getTrialSound()));
 
 		// この商品と同じカテゴリに属する商品を、新しい順に取得(自分自身は除外、関連商品表示で利用)
 		List<ProductBean> relatedItemBeanList = new ArrayList<>();

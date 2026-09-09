@@ -15,6 +15,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import jp.co.sss.shop.util.Constant;
 
@@ -91,6 +92,23 @@ public class LocalUploadFileService implements UploadFileService {
 		} catch (MalformedURLException e) {
 			return null;
 		}
+	}
+
+	/**
+	 * ファイルの再生/表示用URLを取得する処理
+	 * S3ImageControllerが配信する"/images/{fileName}"のパスを、現在のリクエストのコンテキストパス付きで組み立てて返す
+	 * @param fileName 対象のファイル名
+	 * @return fileNameがnullの場合:null それ以外:"/images/{fileName}"のURL
+	 */
+	@Override
+	public String getPlaybackUrl(String fileName) {
+		if (fileName == null) {
+			return null;
+		}
+		return ServletUriComponentsBuilder.fromCurrentContextPath()
+				.path("/images/{fileName}")
+				.buildAndExpand(fileName)
+				.toUriString();
 	}
 
 }
