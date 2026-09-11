@@ -33,11 +33,11 @@ public interface CategoryRepository extends JpaRepository<Category, Integer> {
 	Category findByIdAndDeleteFlag(Integer id, String deleteFlag);
 
 	/**
-	 * カテゴリ情報を登録日付降順に取得
+	 * カテゴリ情報を名前の昇順(50音順)に取得
 	 * @param deleteFlag 削除フラグ
 	 * @return カテゴリエンティティのリスト
 	 */
-	List<Category> findByDeleteFlagOrderByInsertDateDescIdDesc(String deleteFlag);
+	List<Category> findByDeleteFlagOrderByNameAsc(String deleteFlag);
 
 	
 	/**

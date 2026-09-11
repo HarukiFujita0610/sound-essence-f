@@ -45,14 +45,13 @@
 				<li>
 					<label><span class="input_title">[[#{data.category}]]</span></label>
 					<span th:each="category: ${categories}">
-						
-						<input type="checkbox" name="categoryIds" th:value="${category.id}"
-							th:id="${'category_' + category.id}"
-							th:checked="${productForm.categoryIds != null and #lists.contains(productForm.categoryIds, category.id)}"
-							class="category_checkbox" />
-
-						<label th:for="${'category_' + category.id}" th:text="${category.name}" class="category_label"></label>
-						
+						<label class="category_label">
+							<input type="checkbox" name="categoryIds" th:value="${category.id}"
+								th:id="${'category_' + category.id}"
+								th:checked="${productForm.categoryIds != null and #lists.contains(productForm.categoryIds, category.id)}"
+								class="category_checkbox" />
+							[[${category.name}]]
+						</label>
 					</span>
 				</li>
 				<li>

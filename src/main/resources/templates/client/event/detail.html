@@ -17,7 +17,7 @@
 				<dt>[[#{eventForm.name}]]</dt>
 				<dd>
 					<span th:text="*{name}"></span>
-					<span class="ongoing_badge" th:if="*{ongoing}" th:text="#{event.status.ongoing}"></span>
+					<span class="ongoing_badge" th:if="*{ongoing}">🔥 [[#{event.status.ongoing}]]</span>
 				</dd>
 				<dt>[[#{data.event.organizer}]]</dt>
 				<dd th:text="*{organizer}"></dd>

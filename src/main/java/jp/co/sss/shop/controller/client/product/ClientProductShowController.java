@@ -147,7 +147,7 @@ public class ClientProductShowController {
 	 * @param bpmMin       BPM下限(未指定の場合は下限指定なし)
 	 * @param bpmMax       BPM上限(未指定の場合は上限指定なし)
 	 * @param keySignature キー(調)(未指定または空文字の場合は指定なし)
-	 * @param sortType     表示順(1:新着順、2:売れ筋順、3:ダウンロード数順)
+	 * @param sortType     表示順(1:新着順、2:売れ筋順、3:ダウンロード数順、4:価格順、5:BPM順)
 	 * @param model        Viewとの値受渡し
 	 * @return "client/item/list" 商品一覧画面
 	 */
@@ -215,6 +215,19 @@ public class ClientProductShowController {
 				int countA = a.getDownloadCount() != null ? a.getDownloadCount() : 0;
 				int countB = b.getDownloadCount() != null ? b.getDownloadCount() : 0;
 				return Integer.compare(countB, countA);
+			});
+		} else if (sortType != null && sortType == 4) {
+			// 価格順(安い順、同額の場合は新着順を維持)に並び替え
+			productList.sort((a, b) -> Integer.compare(a.getPrice(), b.getPrice()));
+		} else if (sortType != null && sortType == 5) {
+			// BPM順(小さい順、未設定は末尾、同値の場合は新着順を維持)に並び替え
+			productList.sort((a, b) -> {
+				Integer bpmA = a.getBpm();
+				Integer bpmB = b.getBpm();
+				if (bpmA == null && bpmB == null) return 0;
+				if (bpmA == null) return 1;
+				if (bpmB == null) return -1;
+				return Integer.compare(bpmA, bpmB);
 			});
 		}
 

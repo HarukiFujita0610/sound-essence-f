@@ -18,6 +18,10 @@
 		<a th:unless="${sortType == 2}" th:href="@{/client/item/list(sortType=2,categoryId=${categoryId},bpmMin=${bpmMin},bpmMax=${bpmMax},keySignature=${keySignature})}" th:text="#{sort.hotsell.str}"></a>
 		<span th:if="${sortType == 3}" th:text="#{sort.download.str}"></span>
 		<a th:unless="${sortType == 3}" th:href="@{/client/item/list(sortType=3,categoryId=${categoryId},bpmMin=${bpmMin},bpmMax=${bpmMax},keySignature=${keySignature})}" th:text="#{sort.download.str}"></a>
+		<span th:if="${sortType == 4}" th:text="#{sort.price.str}"></span>
+		<a th:unless="${sortType == 4}" th:href="@{/client/item/list(sortType=4,categoryId=${categoryId},bpmMin=${bpmMin},bpmMax=${bpmMax},keySignature=${keySignature})}" th:text="#{sort.price.str}"></a>
+		<span th:if="${sortType == 5}" th:text="#{sort.bpm.str}"></span>
+		<a th:unless="${sortType == 5}" th:href="@{/client/item/list(sortType=5,categoryId=${categoryId},bpmMin=${bpmMin},bpmMax=${bpmMax},keySignature=${keySignature})}" th:text="#{sort.bpm.str}"></a>
 	</div>
 
 	<div th:if="${#lists.isEmpty(items)}">

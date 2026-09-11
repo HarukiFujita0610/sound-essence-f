@@ -27,7 +27,7 @@
 			<tr th:each="event : ${events}">
 				<td>
 					<a th:href="@{/client/event/detail/{id}(id=${event.id})}" th:text="${event.name}"></a>
-					<span class="ongoing_badge" th:if="${event.ongoing}" th:text="#{event.status.ongoing}"></span>
+					<span class="ongoing_badge" th:if="${event.ongoing}">🔥 [[#{event.status.ongoing}]]</span>
 				</td>
 				<td th:text="${event.startDate} + ' 〜 ' + ${event.endDate}"></td>
 				<td th:text="${event.organizer}"></td>
